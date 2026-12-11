@@ -2,19 +2,25 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import plugin from "./index.js";
 
-function item(id, input = 0.4) {
+function item(id, serviceMode, input) {
   return {
     id,
     display_name: id,
     context_window: 131072,
     max_output_tokens: 8192,
     capabilities: ["text", "streaming", "tool-calling"],
+    service_mode: serviceMode,
     pricing: { input, output: 1.6, cache_read: 0.008, unit: "1M_tokens", currency: "USD" },
   };
 }
 
-test("replaces the static catalog, follows a new key, and clears rejected credentials", async () => {
-  const first = { type: "credential", id: "dedicated" };
+test("loads both model groups with either active key and clears rejected credentials", async () => {
+  const first = { type: "credential", id: "legacy-key" };
+  const second = { type: "credential", id: "new-key" };
+  const data = [
+    item("performance-chat", "performance", 0.1),
+    item("dedicated-chat", "dedicated", 0.4),
+  ];
   let active = first;
   let providerTransform;
   const plainFetch = globalThis.fetch;
@@ -28,10 +34,8 @@ test("replaces the static catalog, follows a new key, and clears rejected creden
   globalThis.fetch = async (url, options) => {
     requests.push({ url, auth: options.headers.Authorization });
     if (options.headers.Authorization === "Bearer rejected") return new Response(null, { status: 401 });
-    const data = options.headers.Authorization === "Bearer dedicated"
-      ? Array.from({ length: 7 }, (_, i) => item(`dedicated-${i}`))
-      : [item("economy-0", 0.1)];
-    return Response.json({ data });
+    const serviceMode = options.headers.Authorization === "Bearer legacy-key" ? "dedicated" : "performance";
+    return Response.json({ data, service_mode: serviceMode });
   };
   const context = {
     integration: {
@@ -55,23 +59,27 @@ test("replaces the static catalog, follows a new key, and clears rejected creden
   let cleanup;
   try {
     cleanup = await plugin.setup(context);
-    const dedicated = await nextReload();
-    assert.equal(dedicated.models.length, 7);
-    assert.equal(dedicated.sourceConnection, first);
-    assert.equal(dedicated.models[0].cost[0].cache.read, 0.008);
+    const initial = await nextReload();
+    assert.deepEqual(initial.models.map((model) => model.id), ["performance-chat", "dedicated-chat"]);
+    assert.equal(initial.sourceConnection, first);
+    assert.equal(initial.models[0].cost[0].cache.read, 0.008);
 
-    active = { type: "credential", id: "economy" };
+    active = second;
     publish.enqueue({ data: { integrationID: "hostlinku" } });
     assert.deepEqual((await nextReload()).models, []);
-    const economy = await nextReload();
-    assert.deepEqual(economy.models.map((model) => [model.id, model.cost[0].input]), [["economy-0", 0.1]]);
-    assert.equal(economy.sourceConnection, active);
+    const refreshed = await nextReload();
+    assert.deepEqual(refreshed.models.map((model) => [model.id, model.cost[0].input]), [
+      ["performance-chat", 0.1],
+      ["dedicated-chat", 0.4],
+    ]);
+    assert.equal(refreshed.sourceConnection, second);
 
     active = { type: "credential", id: "rejected" };
     publish.enqueue({ data: { integrationID: "hostlinku" } });
     await nextReload();
     assert.deepEqual((await nextReload()).models, []);
     assert.deepEqual(requests.map(({ url }) => url), Array(3).fill("https://api.hostlinku.com/v1/models"));
+    assert.deepEqual(requests.map(({ auth }) => auth), ["Bearer legacy-key", "Bearer new-key", "Bearer rejected"]);
   } finally {
     cleanup?.();
     publish.close();

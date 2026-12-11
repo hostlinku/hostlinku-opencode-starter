@@ -1,6 +1,6 @@
 # Hostlinku OpenCode Starter
 
-Use Hostlinku in OpenCode with the models, token limits, and USD prices available to your API key. Each key is tied to Economy, Performance, or Dedicated.
+One Hostlinku API key can access both Dedicated and Performance models in OpenCode. The catalog supplies model IDs, token limits, and USD prices. Existing keys work until they expire or are revoked.
 
 ## OpenCode 2 plugin
 
@@ -12,13 +12,13 @@ opencode plugin add github:hostlinku/hostlinku-opencode-starter#v0.1.0
 
 Open `/connect`, select **Hostlinku**, and enter your Hostlinku API key. You can also start OpenCode with `HOSTLINKU_API_KEY` in its environment. The plugin reloads the catalog when you connect or switch keys. If you already use a generated Hostlinku config, remove its `provider.hostlinku` entry before enabling the plugin. Other provider settings can stay in place.
 
-The plugin uses Chat Completions by default and reads the catalog over HTTPS from `api.hostlinku.com`. You can use `opencode models` to check the model list. If the catalog is temporarily unavailable, run `opencode reload` after service recovers.
+The plugin uses Chat Completions by default and reads the catalog over HTTPS from `api.hostlinku.com`. Run `opencode models` to see models from both groups. Run `opencode reload` to refresh the catalog or to retry after a temporary outage.
 
 ## Configuration generator for OpenCode 1
 
 The generator writes an OpenCode V1 provider configuration to stdout. The same configuration works using [OpenCode V2 compatibility](https://opencode.ai/docs/migrate-v1/#use-your-existing-configuration).
 
-1. Install [Node.js](https://nodejs.org/) 22 or newer and [OpenCode](https://opencode.ai/). Create an API key in the [Hostlinku Console](https://console.hostlinku.com/) for your preferred service mode.
+1. Install [Node.js](https://nodejs.org/) 22 or newer and [OpenCode](https://opencode.ai/). Use an active Hostlinku API key or create one in the [Hostlinku Console](https://console.hostlinku.com/).
 2. Set `HOSTLINKU_API_KEY` in your local environment. From this repository, run:
 
    ```sh
@@ -31,10 +31,10 @@ The generator writes an OpenCode V1 provider configuration to stdout. The same c
 To add an explicit project default, pass the model ID you found in the output:
 
 ```sh
-node generate.mjs --model claude-sonnet-4-6
+node generate.mjs --model claude-haiku-5-5
 ```
 
-The example slug only works when it is available for your key. If you change your key's service mode, generate a fresh config with the new key and replace the old Hostlinku provider entry. You can use the same command to refresh model limits and prices as the catalog changes.
+Run the generator again with your existing key and replace the `provider.hostlinku` entry to refresh models, limits, and prices. If a saved default model was retired, select another ID from the refreshed catalog.
 
 ## What the generator does
 
@@ -52,4 +52,4 @@ node --test
 
 ## Bahasa Indonesia
 
-Di OpenCode 2.3.2, pasang plugin dari GitHub lalu pilih **Hostlinku** di `/connect`. Daftar model dan harga diperbarui saat kamu mengganti key. Di OpenCode 1, atur `HOSTLINKU_API_KEY`, jalankan `node generate.mjs`, dan gabungkan `provider.hostlinku` ke `opencode.json`. Buka OpenCode dengan variabel yang sama, lalu pilih model Hostlinku. Panduan tambahan ada di [dokumentasi Hostlinku](https://docs.hostlinku.com/integrations/opencode).
+Satu API key Hostlinku yang aktif bisa mengakses model Dedicated dan Performance. Di OpenCode 2.3.2, pasang plugin dari GitHub, pilih **Hostlinku** di `/connect`, lalu masukkan key tersebut. Gunakan `opencode reload` untuk menyegarkan katalog. Di OpenCode 1, atur `HOSTLINKU_API_KEY`, jalankan `node generate.mjs`, dan gabungkan `provider.hostlinku` ke `opencode.json`. Buka OpenCode dengan variabel yang sama, lalu pilih model Hostlinku. Panduan tambahan ada di [dokumentasi Hostlinku](https://docs.hostlinku.com/integrations/opencode).
