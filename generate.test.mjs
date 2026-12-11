@@ -11,7 +11,7 @@ const chat = {
   pricing: { unit: "1M_tokens", currency: "USD", input: 1, output: 3, cache_read: 0.1, cache_write: null },
 };
 
-test("requests only the authenticated Hostlinku catalog and does not export the key", async () => {
+test("reads both model groups with one authenticated catalog request and does not export the key", async () => {
   const key = "fixture-key-not-a-secret";
   const catalog = await fetchCatalog(key, async (url, options) => {
     assert.equal(url, "https://api.hostlinku.com/v1/models");
@@ -19,10 +19,17 @@ test("requests only the authenticated Hostlinku catalog and does not export the 
     assert.equal(options.redirect, "error");
     assert.equal(options.method ?? "GET", "GET");
     assert.equal(options.body, undefined);
-    return Response.json({ data: [chat], service_mode: "economy" });
+    return Response.json({
+      service_mode: "dedicated",
+      data: [
+        { ...chat, id: "performance-chat", service_mode: "performance" },
+        { ...chat, id: "dedicated-chat", service_mode: "dedicated" },
+      ],
+    });
   });
 
   const config = buildConfig(catalog);
+  assert.deepEqual(Object.keys(config.provider.hostlinku.models), ["performance-chat", "dedicated-chat"]);
   assert.equal(config.provider.hostlinku.options.apiKey, "{env:HOSTLINKU_API_KEY}");
   assert.equal(config.model, undefined);
   assert.ok(!JSON.stringify(config).includes(key));
@@ -45,7 +52,7 @@ test("preserves limits and valid USD prices and omits non-streaming catalog entr
     cost: { input: 1, output: 3, cache_read: 0.1 },
   });
   assert.equal(config.provider.hostlinku.models["example-other-currency"].cost, undefined);
-  assert.throws(() => buildConfig({ data: [chat] }, "other-mode-model"), /not in the generated catalog/);
+  assert.throws(() => buildConfig({ data: [chat] }, "missing-model"), /not in the generated catalog/);
 });
 
 test("auth errors omit the response body and credential", async () => {
