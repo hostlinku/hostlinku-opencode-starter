@@ -4,11 +4,13 @@ Use Hostlinku in OpenCode with the models, token limits, and USD prices availabl
 
 ## OpenCode 2 plugin
 
-In OpenCode **2.3.2**, install the [GitHub release](https://github.com/hostlinku/hostlinku-opencode-starter/releases/tag/v0.1.0):
+In OpenCode **2**, install the [GitHub release](https://github.com/hostlinku/hostlinku-opencode-starter/releases/tag/v0.1.1):
 
 ```sh
-opencode plugin add github:hostlinku/hostlinku-opencode-starter#v0.1.0
+opencode plugin add github:hostlinku/hostlinku-opencode-starter#v0.1.1
 ```
+
+The plugin enables image attachments for every model marked `vision` in the Hostlinku catalog. If you pinned `v0.1.0`, replace the tag with `v0.1.1` in your global `opencode.json` or `opencode.jsonc` and run `opencode reload`.
 
 Open `/connect`, select **Hostlinku**, and enter your Hostlinku API key. You can also start OpenCode with `HOSTLINKU_API_KEY` in its environment. The plugin reloads the catalog when you connect or switch keys. If you already use a generated Hostlinku config, remove its `provider.hostlinku` entry before enabling the plugin. Other provider settings can stay in place.
 

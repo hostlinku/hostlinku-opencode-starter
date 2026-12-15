@@ -15,7 +15,7 @@ function toModel(modelID, model, previous) {
     capabilities: {
       ...previous?.capabilities,
       tools: model.tool_call,
-      input: previous?.capabilities.input ?? ["text"],
+      input: model.modalities?.input ?? ["text"],
       output: previous?.capabilities.output ?? ["text"],
     },
     ...(model.cost && {

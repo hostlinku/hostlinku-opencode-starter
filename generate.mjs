@@ -24,6 +24,10 @@ export function buildConfig(catalog, defaultModel) {
       tool_call: capabilities.includes("tool-calling") || capabilities.includes("function-calling"),
     };
 
+    if (capabilities.includes("vision")) {
+      model.modalities = { input: ["text", "image"], output: ["text"] };
+    }
+
     if (pricing?.unit === "1M_tokens" && pricing.currency === "USD" &&
         isPrice(pricing.input) && isPrice(pricing.output)) {
       model.cost = { input: pricing.input, output: pricing.output };
