@@ -47,6 +47,11 @@ test("maps reasoning and multimodal input capabilities from the catalog", () => 
     tool_call: true,
     modalities: { input: ["text", "image", "pdf"], output: ["text"] },
     reasoning: true,
+    variants: [
+      { id: "low", settings: { reasoningEffort: "low" } },
+      { id: "high", settings: { reasoningEffort: "high" } },
+      { id: "max", settings: { reasoningEffort: "max" } },
+    ],
     cost: { input: 1, output: 3, cache_read: 0.1 },
   });
 });

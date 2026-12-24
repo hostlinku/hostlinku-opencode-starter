@@ -12,6 +12,7 @@ function toModel(modelID, model, previous) {
     ...previous,
     name: model.name,
     limit: { ...model.limit, output: Math.min(model.limit.context, model.limit.output) },
+    variants: model.reasoning ? (model.variants ?? []) : [],
     capabilities: {
       ...previous?.capabilities,
       tools: model.tool_call,

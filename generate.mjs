@@ -32,6 +32,7 @@ export function buildConfig(catalog, defaultModel) {
     }
     if (capabilities.includes("reasoning")) {
       model.reasoning = true;
+      model.variants = ["low", "high", "max"].map((id) => ({ id, settings: { reasoningEffort: id } }));
     }
 
     if (pricing?.unit === "1M_tokens" && pricing.currency === "USD" &&

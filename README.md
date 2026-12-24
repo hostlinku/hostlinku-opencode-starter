@@ -4,13 +4,13 @@ One Hostlinku API key can access both Dedicated and Performance models in OpenCo
 
 ## OpenCode 2 plugin
 
-In OpenCode **2**, install the [GitHub release](https://github.com/hostlinku/hostlinku-opencode-starter/releases/tag/v0.1.2):
+In OpenCode **2**, install the [GitHub release](https://github.com/hostlinku/hostlinku-opencode-starter/releases/tag/v0.1.3):
 
 ```sh
-opencode plugin add github:hostlinku/hostlinku-opencode-starter#v0.1.2
+opencode plugin add github:hostlinku/hostlinku-opencode-starter#v0.1.3
 ```
 
-The plugin enables image and PDF attachments for every model marked `vision`, `file-input`, or `pdf-input` in the Hostlinku catalog, and reasoning variants for models marked `reasoning`. If you pinned an older tag, replace it with `v0.1.2` in your global `opencode.json` or `opencode.jsonc` and run `opencode reload`.
+The plugin enables image and PDF attachments for every model marked `vision`, `file-input`, or `pdf-input` in the Hostlinku catalog, and Low/High/Max reasoning variants for models marked `reasoning`. If you pinned an older tag, replace it with `v0.1.3` in your global `opencode.json` or `opencode.jsonc` and run `opencode reload`.
 
 Open `/connect`, select **Hostlinku**, and enter your Hostlinku API key. You can also start OpenCode with `HOSTLINKU_API_KEY` in its environment. The plugin reloads the catalog when you connect or switch keys. If you already use a generated Hostlinku config, remove its `provider.hostlinku` entry before enabling the plugin. Other provider settings can stay in place.
 
