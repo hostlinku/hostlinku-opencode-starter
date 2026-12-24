@@ -17,6 +17,7 @@ function toModel(modelID, model, previous) {
       tools: model.tool_call,
       input: model.modalities?.input ?? ["text"],
       output: previous?.capabilities.output ?? ["text"],
+      ...(model.reasoning !== undefined ? { reasoning: model.reasoning } : {}),
     },
     ...(model.cost && {
       cost: [{
