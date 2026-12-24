@@ -48,5 +48,12 @@ test("catalog vision controls image input even when previous model metadata disa
   assert.equal(inventory.models[0].capabilities.reasoning, true);
   assert.equal(inventory.models[1].capabilities.reasoning, undefined);
   assert.equal(inventory.models[4].capabilities.reasoning, true);
+  assert.deepEqual(inventory.models[0].variants, [
+    { id: "low", settings: { reasoningEffort: "low" } },
+    { id: "high", settings: { reasoningEffort: "high" } },
+    { id: "max", settings: { reasoningEffort: "max" } },
+  ]);
+  assert.deepEqual(inventory.models[1].variants, []);
+  assert.deepEqual(inventory.models[4].variants.map((variant) => variant.id), ["low", "high", "max"]);
   assert.deepEqual(inventory.models[0].capabilities.output, ["text"]);
 });
