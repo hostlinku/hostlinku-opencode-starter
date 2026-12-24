@@ -4,10 +4,11 @@ import plugin from "./index.js";
 
 test("catalog vision controls image input even when previous model metadata disagrees", async (t) => {
   const models = [
-    ["deepseek-v4-1-flash-hyper", ["vision", "tool-calling"]],
+    ["deepseek-v4-1-flash-hyper", ["vision", "tool-calling", "reasoning"]],
     ["another-vision-model", ["vision"]],
     ["text-only", []],
     ["image-generator", ["image-generation"]],
+    ["pdf-reasoning-model", ["pdf-input", "reasoning"]],
   ];
   const data = models.map(([id, flags]) => ({
     id, capabilities: ["text", "streaming", ...flags],
@@ -41,8 +42,11 @@ test("catalog vision controls image input even when previous model metadata disa
   t.after(cleanup);
   const inventory = await ready.promise;
   assert.deepEqual(inventory.models.map(m => m.capabilities.input), [
-    ["text", "image"], ["text", "image"], ["text"], ["text"],
+    ["text", "image"], ["text", "image"], ["text"], ["text"], ["text", "pdf"],
   ]);
   assert.equal(inventory.models[0].capabilities.tools, true);
+  assert.equal(inventory.models[0].capabilities.reasoning, true);
+  assert.equal(inventory.models[1].capabilities.reasoning, undefined);
+  assert.equal(inventory.models[4].capabilities.reasoning, true);
   assert.deepEqual(inventory.models[0].capabilities.output, ["text"]);
 });

@@ -1,6 +1,6 @@
 {
   "name": "hostlinku-opencode-starter",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Hostlinku provider plugin and configuration generator for OpenCode",
   "type": "module",
   "exports": "./index.js",
@@ -8,6 +8,6 @@
   "license": "MIT",
   "repository": "github:hostlinku/hostlinku-opencode-starter",
   "dependencies": {
-    "@opencode/plugin": "2.3.2"
+    "@opencode/plugin": "2.6.7"
   }
 }

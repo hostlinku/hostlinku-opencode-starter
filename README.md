@@ -4,13 +4,13 @@ One Hostlinku API key can access both Dedicated and Performance models in OpenCo
 
 ## OpenCode 2 plugin
 
-In OpenCode **2**, install the [GitHub release](https://github.com/hostlinku/hostlinku-opencode-starter/releases/tag/v0.1.1):
+In OpenCode **2**, install the [GitHub release](https://github.com/hostlinku/hostlinku-opencode-starter/releases/tag/v0.1.2):
 
 ```sh
-opencode plugin add github:hostlinku/hostlinku-opencode-starter#v0.1.1
+opencode plugin add github:hostlinku/hostlinku-opencode-starter#v0.1.2
 ```
 
-The plugin enables image attachments for every model marked `vision` in the Hostlinku catalog. If you pinned `v0.1.0`, replace the tag with `v0.1.1` in your global `opencode.json` or `opencode.jsonc` and run `opencode reload`.
+The plugin enables image and PDF attachments for every model marked `vision`, `file-input`, or `pdf-input` in the Hostlinku catalog, and reasoning variants for models marked `reasoning`. If you pinned an older tag, replace it with `v0.1.2` in your global `opencode.json` or `opencode.jsonc` and run `opencode reload`.
 
 Open `/connect`, select **Hostlinku**, and enter your Hostlinku API key. You can also start OpenCode with `HOSTLINKU_API_KEY` in its environment. The plugin reloads the catalog when you connect or switch keys. If you already use a generated Hostlinku config, remove its `provider.hostlinku` entry before enabling the plugin. Other provider settings can stay in place.
 
@@ -54,4 +54,4 @@ node --test
 
 ## Bahasa Indonesia
 
-Satu API key Hostlinku yang aktif bisa mengakses model Dedicated dan Performance. Di OpenCode 2.3.2, pasang plugin dari GitHub, pilih **Hostlinku** di `/connect`, lalu masukkan key tersebut. Gunakan `opencode reload` untuk menyegarkan katalog. Di OpenCode 1, atur `HOSTLINKU_API_KEY`, jalankan `node generate.mjs`, dan gabungkan `provider.hostlinku` ke `opencode.json`. Buka OpenCode dengan variabel yang sama, lalu pilih model Hostlinku. Panduan tambahan ada di [dokumentasi Hostlinku](https://docs.hostlinku.com/integrations/opencode).
+Satu API key Hostlinku yang aktif bisa mengakses model Dedicated dan Performance. Di OpenCode 2.6.7, pasang plugin dari GitHub, pilih **Hostlinku** di `/connect`, lalu masukkan key tersebut. Gunakan `opencode reload` untuk menyegarkan katalog. Di OpenCode 1, atur `HOSTLINKU_API_KEY`, jalankan `node generate.mjs`, dan gabungkan `provider.hostlinku` ke `opencode.json`. Buka OpenCode dengan variabel yang sama, lalu pilih model Hostlinku. Panduan tambahan ada di [dokumentasi Hostlinku](https://docs.hostlinku.com/integrations/opencode).

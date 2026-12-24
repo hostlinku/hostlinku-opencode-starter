@@ -24,8 +24,14 @@ export function buildConfig(catalog, defaultModel) {
       tool_call: capabilities.includes("tool-calling") || capabilities.includes("function-calling"),
     };
 
-    if (capabilities.includes("vision")) {
-      model.modalities = { input: ["text", "image"], output: ["text"] };
+    const input = ["text"];
+    if (capabilities.includes("vision")) input.push("image");
+    if (capabilities.includes("pdf-input") || capabilities.includes("file-input")) input.push("pdf");
+    if (input.length > 1) {
+      model.modalities = { input, output: ["text"] };
+    }
+    if (capabilities.includes("reasoning")) {
+      model.reasoning = true;
     }
 
     if (pricing?.unit === "1M_tokens" && pricing.currency === "USD" &&

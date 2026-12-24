@@ -35,6 +35,22 @@ test("reads both model groups with one authenticated catalog request and does no
   assert.ok(!JSON.stringify(config).includes(key));
 });
 
+test("maps reasoning and multimodal input capabilities from the catalog", () => {
+  const rich = {
+    ...chat,
+    capabilities: ["text", "streaming", "tool-calling", "vision", "pdf-input", "reasoning"],
+  };
+  const config = buildConfig({ data: [rich] });
+  assert.deepEqual(config.provider.hostlinku.models["example-chat"], {
+    name: "Example Chat",
+    limit: { context: 128_000, output: 16_384 },
+    tool_call: true,
+    modalities: { input: ["text", "image", "pdf"], output: ["text"] },
+    reasoning: true,
+    cost: { input: 1, output: 3, cache_read: 0.1 },
+  });
+});
+
 test("preserves limits and valid USD prices and omits non-streaming catalog entries", () => {
   const config = buildConfig({ data: [
     chat,
