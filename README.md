@@ -20,7 +20,7 @@ The plugin uses Chat Completions by default and reads the catalog over HTTPS fro
 
 The generator writes an OpenCode V1 provider configuration to stdout. The same configuration works using [OpenCode V2 compatibility](https://opencode.ai/docs/migrate-v1/#use-your-existing-configuration).
 
-1. Install [Node.js](https://nodejs.org/) 22 or newer and [OpenCode](https://opencode.ai/). Use an active Hostlinku API key or create one in the [Hostlinku Console](https://console.hostlinku.com/).
+1. Install [Node.js](https://nodejs.org/) 22 or newer and [OpenCode](https://opencode.ai/). Use an active Hostlinku API key or create one in the [Hostlinku Console](https://console.hostlinku.cloud/).
 2. Set `HOSTLINKU_API_KEY` in your local environment. From this repository, run:
 
    ```sh
