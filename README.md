@@ -1,16 +1,16 @@
 # Hostlinku OpenCode Starter
 
-One Hostlinku API key can access both Dedicated and Performance models in OpenCode. The catalog supplies model IDs, token limits, and USD prices. Existing keys work until they expire or are revoked.
+One Hostlinku API key can access both Dedicated and Performance models in OpenCode. The catalog supplies model IDs, token limits, and USD prices. Model cost always uses Hostlinku Base Prices (`base_pricing`), never discounted mode or Priority sell prices. Existing keys work until they expire or are revoked.
 
 ## OpenCode 2 plugin
 
-In OpenCode **2**, install the [GitHub release](https://github.com/hostlinku/hostlinku-opencode-starter/releases/tag/v0.1.3):
+In OpenCode **2**, install the [GitHub release](https://github.com/hostlinku/hostlinku-opencode-starter/releases/tag/v0.1.4):
 
 ```sh
-opencode plugin add github:hostlinku/hostlinku-opencode-starter#v0.1.3
+opencode plugin add github:hostlinku/hostlinku-opencode-starter#v0.1.4
 ```
 
-The plugin enables image and PDF attachments for every model marked `vision`, `file-input`, or `pdf-input` in the Hostlinku catalog, and Low/High/Max reasoning variants for models marked `reasoning`. If you pinned an older tag, replace it with `v0.1.3` in your global `opencode.json` or `opencode.jsonc` and run `opencode reload`.
+The plugin enables image, PDF, and video attachments for models marked `vision`, `file-input`/`pdf-input`, or `video` respectively in the Hostlinku catalog, and Low/High/Max reasoning variants for models marked `reasoning`. If you pinned an older tag, replace it with `v0.1.4` in your global `opencode.json` or `opencode.jsonc` and run `opencode reload`.
 
 Open `/connect`, select **Hostlinku**, and enter your Hostlinku API key. You can also start OpenCode with `HOSTLINKU_API_KEY` in its environment. The plugin reloads the catalog when you connect or switch keys. If you already use a generated Hostlinku config, remove its `provider.hostlinku` entry before enabling the plugin. Other provider settings can stay in place.
 
@@ -41,7 +41,7 @@ Run the generator again with your existing key and replace the `provider.hostlin
 ## What the generator does
 
 - Reads [GET `/v1/models`](https://docs.hostlinku.com/models) from Hostlinku. It makes one catalog request, sends no prompts, and writes no files. Choosing a model and sending a prompt in OpenCode uses your Hostlinku balance.
-- Includes text models that advertise streaming and publish both token limits. It copies catalog prices when provided in USD per million tokens. Prices are a snapshot for OpenCode display. Check Hostlinku Console for actual charges and use the catalog for updated prices.
+- Includes text models that advertise streaming and publish both token limits. Model `cost` uses Hostlinku Base Prices from the catalog's `base_pricing` field when provided in USD per million tokens; discounted mode/Priority sell prices in `pricing` are ignored for cost. Prices are a snapshot for OpenCode display. Check Hostlinku Console for actual charges and use the catalog for updated prices.
 - Emits an environment variable reference (`{env:HOSTLINKU_API_KEY}`) and never inserts the actual key. Keep the key local and use the same key in OpenCode that you used to generate its model list.
 - Configures a custom provider using the OpenAI-compatible Chat Completions endpoint. Support for specific tools and parameters depends on the model and endpoint. The starter does not add a built-in listing to OpenCode Integrations.
 

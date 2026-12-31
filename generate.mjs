@@ -11,7 +11,7 @@ export function buildConfig(catalog, defaultModel) {
   }
 
   const models = Object.fromEntries(catalog.data.flatMap((item) => {
-    const { id, capabilities, context_window, max_output_tokens, pricing } = item ?? {};
+    const { id, capabilities, context_window, max_output_tokens, base_pricing } = item ?? {};
     if (typeof id !== "string" || !id || !Array.isArray(capabilities) ||
         !capabilities.includes("text") || !capabilities.includes("streaming") ||
         !isTokenLimit(context_window) || !isTokenLimit(max_output_tokens)) {
@@ -27,6 +27,7 @@ export function buildConfig(catalog, defaultModel) {
     const input = ["text"];
     if (capabilities.includes("vision")) input.push("image");
     if (capabilities.includes("pdf-input") || capabilities.includes("file-input")) input.push("pdf");
+    if (capabilities.includes("video")) input.push("video");
     if (input.length > 1) {
       model.modalities = { input, output: ["text"] };
     }
@@ -35,11 +36,12 @@ export function buildConfig(catalog, defaultModel) {
       model.variants = ["low", "high", "max"].map((id) => ({ id, settings: { reasoningEffort: id } }));
     }
 
-    if (pricing?.unit === "1M_tokens" && pricing.currency === "USD" &&
-        isPrice(pricing.input) && isPrice(pricing.output)) {
-      model.cost = { input: pricing.input, output: pricing.output };
+    // Cost must reflect Hostlinku Base Prices, never discounted mode/Priority sell prices.
+    if (base_pricing?.unit === "1M_tokens" && base_pricing.currency === "USD" &&
+        isPrice(base_pricing.input) && isPrice(base_pricing.output)) {
+      model.cost = { input: base_pricing.input, output: base_pricing.output };
       for (const field of ["cache_read", "cache_write"]) {
-        if (isPrice(pricing[field])) model.cost[field] = pricing[field];
+        if (isPrice(base_pricing[field])) model.cost[field] = base_pricing[field];
       }
     }
 
