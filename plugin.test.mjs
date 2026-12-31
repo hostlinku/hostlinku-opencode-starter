@@ -10,7 +10,8 @@ function item(id, serviceMode, input) {
     max_output_tokens: 8192,
     capabilities: ["text", "streaming", "tool-calling"],
     service_mode: serviceMode,
-    pricing: { input, output: 1.6, cache_read: 0.008, unit: "1M_tokens", currency: "USD" },
+    base_pricing: { input, output: 1.6, cache_read: 0.008, unit: "1M_tokens", currency: "USD" },
+    pricing: { input: input / 2, output: 0.8, cache_read: 0.004, unit: "1M_tokens", currency: "USD" },
   };
 }
 
@@ -62,7 +63,9 @@ test("loads both model groups with either active key and clears rejected credent
     const initial = await nextReload();
     assert.deepEqual(initial.models.map((model) => model.id), ["performance-chat", "dedicated-chat"]);
     assert.equal(initial.sourceConnection, first);
-    assert.equal(initial.models[0].cost[0].cache.read, 0.008);
+    assert.deepEqual(initial.models[0].cost, [
+      { input: 0.1, output: 1.6, cache: { read: 0.008, write: 0 } },
+    ]);
 
     active = second;
     publish.enqueue({ data: { integrationID: "hostlinku" } });
@@ -85,4 +88,67 @@ test("loads both model groups with either active key and clears rejected credent
     publish.close();
     globalThis.fetch = plainFetch;
   }
+});
+
+test("refresh without base_pricing clears stale cost from previous model metadata", async (t) => {
+  const modelID = "deepseek-v4-1-flash-hyper";
+  const pricing = { input: 0.21, output: 0.83, cache_read: 0.0042, unit: "1M_tokens", currency: "USD" };
+  const catalog = (basePricing) => ({
+    data: [{
+      id: modelID,
+      display_name: "DeepSeek V4.1 Flash Hyper",
+      context_window: 131_072,
+      max_output_tokens: 8_192,
+      capabilities: ["text", "streaming", "tool-calling"],
+      pricing,
+      ...(basePricing ? { base_pricing: basePricing } : {}),
+    }],
+  });
+  let current = catalog({ input: 0.42, output: 1.65, cache_read: 0.0083, unit: "1M_tokens", currency: "USD" });
+  t.mock.method(globalThis, "fetch", async () => Response.json(current));
+  let transform;
+  let previousModels = new Map();
+  let publish;
+  const stream = new ReadableStream({ start(controller) { publish = controller; } });
+  const reloads = [];
+  let waiting;
+  const nextReload = () => reloads.length ? Promise.resolve(reloads.shift()) :
+    new Promise((resolve) => { waiting = resolve; });
+  const cleanup = await plugin.setup({
+    integration: {
+      transform() {},
+      connection: {
+        async active() { return { type: "credential", id: "fixture" }; },
+        async resolve() { return { type: "key", key: "fixture" }; },
+      },
+    },
+    provider: {
+      transform(fn) { transform = fn; },
+      reload() {
+        transform({
+          get: () => ({ provider: { id: "hostlinku" }, models: previousModels }),
+          add: (value) => {
+            previousModels = new Map(value.models.map((model) => [model.id, model]));
+            if (waiting) { const resolve = waiting; waiting = undefined; resolve(value); }
+            else reloads.push(value);
+          },
+        });
+      },
+    },
+    event: { subscribe: () => stream },
+  });
+  t.after(() => {
+    cleanup?.();
+    publish.close();
+  });
+
+  const initial = await nextReload();
+  assert.deepEqual(initial.models[0].cost, [
+    { input: 0.42, output: 1.65, cache: { read: 0.0083, write: 0 } },
+  ]);
+
+  current = catalog(undefined);
+  publish.enqueue({ data: { integrationID: "hostlinku" } });
+  const refreshed = await nextReload();
+  assert.deepEqual(refreshed.models[0].cost, []);
 });

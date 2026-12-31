@@ -20,13 +20,11 @@ function toModel(modelID, model, previous) {
       output: previous?.capabilities.output ?? ["text"],
       ...(model.reasoning !== undefined ? { reasoning: model.reasoning } : {}),
     },
-    ...(model.cost && {
-      cost: [{
-        input: model.cost.input,
-        output: model.cost.output,
-        cache: { read: model.cost.cache_read ?? 0, write: model.cost.cache_write ?? 0 },
-      }],
-    }),
+    cost: model.cost ? [{
+      input: model.cost.input,
+      output: model.cost.output,
+      cache: { read: model.cost.cache_read ?? 0, write: model.cost.cache_write ?? 0 },
+    }] : [],
   };
 }
 
