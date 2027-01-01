@@ -4,10 +4,10 @@ One Hostlinku API key can access both Dedicated and Performance models in OpenCo
 
 ## OpenCode 2 plugin
 
-In OpenCode **2**, install the [GitHub release](https://github.com/hostlinku/hostlinku-opencode-starter/releases/tag/v0.1.4):
+In OpenCode **2**, install the [GitHub release](https://github.com/hostlinku/opencode-starter/releases/tag/v0.1.4):
 
 ```sh
-opencode plugin add github:hostlinku/hostlinku-opencode-starter#v0.1.4
+opencode plugin add github:hostlinku/opencode-starter#v0.1.4
 ```
 
 The plugin enables image, PDF, and video attachments for models marked `vision`, `file-input`/`pdf-input`, or `video` respectively in the Hostlinku catalog, and Low/High/Max reasoning variants for models marked `reasoning`. If you pinned an older tag, replace it with `v0.1.4` in your global `opencode.json` or `opencode.jsonc` and run `opencode reload`.
